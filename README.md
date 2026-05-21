@@ -192,4 +192,6 @@ If you use this software in your research, please cite it as:
 This project is licensed under the MIT License.
 
 ## Author
-*   **Hirohito Arai** (gpepper.works@gmail.com)
+**Hirohito Arai**  
+* University Email: re0277is@ed.ritsumei.ac.jp
+* Personal Email: gpepper.works@gmail.com
