@@ -283,7 +283,7 @@ If you use this software in your research, please cite the paper:
 Hirohito Arai, "A Unified Architecture for Editing and Visualizing 4D
 Shapes: Implementation and Evaluation of Boolean Operations and the
 Plex Mesh Exchange Format".
-DOI: 10.5281/zenodo.25442254
+DOI: 10.5281/zenodo.25454029
 
 ## License
 
