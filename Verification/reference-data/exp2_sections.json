@@ -1,0 +1,252 @@
+[
+ {
+  "a": "Cube",
+  "b": "Hollow Cube",
+  "op": "Union",
+  "w": -0.75,
+  "ref_volume": 8.0,
+  "out_volume": 8.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Cube",
+  "b": "Hollow Cube",
+  "op": "Union",
+  "w": -0.25,
+  "ref_volume": 12.625,
+  "out_volume": 12.625,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Cube",
+  "b": "Hollow Cube",
+  "op": "Union",
+  "w": 0.25,
+  "ref_volume": 10.958984375,
+  "out_volume": 10.958984375,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Cube",
+  "b": "Hollow Cube",
+  "op": "Union",
+  "w": 0.75,
+  "ref_volume": 10.958984375,
+  "out_volume": 10.958984375,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Cube",
+  "b": "Hollow Cube",
+  "op": "Union",
+  "w": 1.25,
+  "ref_volume": 8.0,
+  "out_volume": 8.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Pole",
+  "b": "Pole",
+  "op": "Intersection",
+  "w": -0.19000000953674318,
+  "ref_volume": 0.0,
+  "out_volume": 0.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Pole",
+  "b": "Pole",
+  "op": "Intersection",
+  "w": 0.029999995231628385,
+  "ref_volume": 0.0,
+  "out_volume": 0.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Pole",
+  "b": "Pole",
+  "op": "Intersection",
+  "w": 0.24999999999999994,
+  "ref_volume": 0.04356000188827517,
+  "out_volume": 0.04356000188827517,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Pole",
+  "b": "Pole",
+  "op": "Intersection",
+  "w": 0.4700000047683715,
+  "ref_volume": 0.0,
+  "out_volume": 0.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Pole",
+  "b": "Pole",
+  "op": "Intersection",
+  "w": 0.6900000095367431,
+  "ref_volume": 0.0,
+  "out_volume": 0.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Union",
+  "w": -1.15,
+  "ref_volume": 0.9579882812499998,
+  "out_volume": 0.9579882812499998,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Union",
+  "w": -0.44999999999999996,
+  "ref_volume": 8.745160156249998,
+  "out_volume": 8.745160156249998,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Union",
+  "w": 0.25,
+  "ref_volume": 14.334988281249997,
+  "out_volume": 14.334988281249997,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Union",
+  "w": 0.9499999999999997,
+  "ref_volume": 11.765167968749997,
+  "out_volume": 11.765167968749997,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Union",
+  "w": 1.65,
+  "ref_volume": 2.7319414062499994,
+  "out_volume": 2.7319414062499994,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Intersection",
+  "w": -1.15,
+  "ref_volume": 0.0,
+  "out_volume": 0.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Intersection",
+  "w": -0.44999999999999996,
+  "ref_volume": 2.0352226562499993,
+  "out_volume": 2.0352226562499993,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Intersection",
+  "w": 0.25,
+  "ref_volume": 4.521972656249999,
+  "out_volume": 4.521972656249999,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Intersection",
+  "w": 0.9499999999999997,
+  "ref_volume": 3.462156249999999,
+  "out_volume": 3.462156249999999,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Intersection",
+  "w": 1.65,
+  "ref_volume": 0.0,
+  "out_volume": 0.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Difference",
+  "w": -1.15,
+  "ref_volume": 0.0,
+  "out_volume": 0.0,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Difference",
+  "w": -0.44999999999999996,
+  "ref_volume": 0.8896562499999998,
+  "out_volume": 0.8896562499999998,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Difference",
+  "w": 0.25,
+  "ref_volume": 4.514603515624999,
+  "out_volume": 4.514603515624999,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Difference",
+  "w": 0.9499999999999997,
+  "ref_volume": 5.9368476562499986,
+  "out_volume": 5.9368476562499986,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ },
+ {
+  "a": "Random",
+  "b": "Random",
+  "op": "Difference",
+  "w": 1.65,
+  "ref_volume": 2.7319414062499994,
+  "out_volume": 2.7319414062499994,
+  "grid_mismatch": 0,
+  "grid_n": 64000
+ }
+]

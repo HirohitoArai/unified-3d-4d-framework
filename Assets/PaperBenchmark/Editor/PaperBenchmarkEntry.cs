@@ -1,6 +1,6 @@
 // PaperBenchmarkEntry.cs
 // Editor menu entry for PaperBenchmark. One click runs the whole
-// measurement and writes paper_benchmark_results.csv to the project root.
+// measurements and writes timestamped paper_*.csv logs to the project root.
 using System;
 using System.IO;
 using UnityEditor;
@@ -8,22 +8,62 @@ using UnityEngine;
 
 public static class PaperBenchmarkEntry
 {
-    [MenuItem("Tools/Paper Benchmark/Run Full Bench (All Combinations)")]
-    public static void RunFull()
+        [MenuItem("Tools/Paper Benchmark/Run Grid Ablation Benchmark (Play mode)")]
+    public static void RunGridAblationBenchmark()
     {
-        Run(quick: false);
+        if (!EditorApplication.isPlaying)
+        {
+            EditorUtility.DisplayDialog("Paper Benchmark",
+                "Press Play first, then run this menu again.", "OK");
+            return;
+        }
+        if (UnityEngine.Object.FindObjectOfType<GridAblationBenchmark>() != null)
+        {
+            EditorUtility.DisplayDialog("Paper Benchmark",
+                "Grid ablation benchmark is already running.", "OK");
+            return;
+        }
+        Debug.Log("===== [Paper Benchmark] START: Grid Ablation (3 pairs x 4 modes). Wait for DONE. =====");
+        var go = new GameObject("GridAblationBenchmark");
+        go.AddComponent<GridAblationBenchmark>();
     }
 
-    [MenuItem("Tools/Paper Benchmark/Run Quick Bench (Cube-Cube only, for debugging)")]
-    public static void RunQuick()
+        [MenuItem("Tools/Paper Benchmark/Run D Remeasure (Table5+6, Play mode)")]
+    public static void RunDRemeasure()
     {
-        Run(quick: true);
+        if (!EditorApplication.isPlaying)
+        {
+            EditorUtility.DisplayDialog("Paper Benchmark",
+                "Press Play first (dedicated benchmark scene or SampleScene), " +
+                "then run this menu again. Plug in power for measurement.", "OK");
+            return;
+        }
+        if (UnityEngine.Object.FindObjectOfType<RemeasureBenchmark>() != null ||
+            UnityEngine.Object.FindObjectOfType<RenderBenchmark>() != null)
+        {
+            EditorUtility.DisplayDialog("Paper Benchmark",
+                "A benchmark is already running.", "OK");
+            return;
+        }
+        Debug.Log("===== [Paper Benchmark] START: D Remeasure (Table5 -> Table6 export). Wait for ALL DONE. =====");
+        var go = new GameObject("RemeasureBenchmark");
+        go.AddComponent<RemeasureBenchmark>();
     }
 
-    [MenuItem("Tools/Paper Benchmark/Open Results Log")]
+        [MenuItem("Tools/Paper Benchmark/Open Results Log")]
     public static void OpenLog()
     {
         string path = PaperBenchmark.LogPath;
+        if (!File.Exists(path))
+        {
+            var logs = Directory.GetFiles(Directory.GetCurrentDirectory(),
+                "paper_benchmark_results_*.csv");
+            if (logs.Length > 0)
+            {
+                Array.Sort(logs);
+                path = logs[logs.Length - 1];
+            }
+        }
         if (File.Exists(path))
             EditorUtility.OpenWithDefaultApp(path);
         else
@@ -31,31 +71,45 @@ public static class PaperBenchmarkEntry
                 "No log file yet:\n" + path, "OK");
     }
 
-    static void Run(bool quick)
+
+    [MenuItem("Tools/Paper Benchmark/Run Unified Render Benchmark (Table 7, Play mode)")]
+    public static void RunUnifiedRenderBenchmark()
     {
-        PaperBenchmark.Progress = (label, fraction) =>
-            !EditorUtility.DisplayCancelableProgressBar(
-                "Paper Benchmark", label, Mathf.Clamp01(fraction));
-        try
+        if (!EditorApplication.isPlaying)
         {
-            string path = PaperBenchmark.Run(quick);
-            EditorUtility.ClearProgressBar();
-            bool open = EditorUtility.DisplayDialog("Paper Benchmark",
-                "Done. Results log:\n" + path, "Open log", "Close");
-            if (open) EditorUtility.OpenWithDefaultApp(path);
-        }
-        catch (Exception e)
-        {
-            EditorUtility.ClearProgressBar();
-            Debug.LogException(e);
             EditorUtility.DisplayDialog("Paper Benchmark",
-                "Failed (see Console). Partial log:\n" + PaperBenchmark.LogPath +
-                "\n\n" + e.Message, "OK");
+                "Press Play first (dedicated benchmark scene), then run this menu again.", "OK");
+            return;
         }
-        finally
+        if (UnityEngine.Object.FindObjectOfType<RenderBenchmark>() != null)
         {
-            PaperBenchmark.Progress = null;
-            EditorUtility.ClearProgressBar();
+            EditorUtility.DisplayDialog("Paper Benchmark",
+                "A benchmark is already running.", "OK");
+            return;
         }
+        Debug.Log("===== [Paper Benchmark] START: Unified Render (8 conditions). Wait for DONE. =====");
+        var go = new GameObject("RenderBenchmarkUnified");
+        go.AddComponent<RenderBenchmark>();
+    }
+
+    [MenuItem("Tools/Paper Benchmark/Capture Figure 9 (dedicated scene, Play mode)")]
+    public static void CaptureFigures()
+    {
+        if (!EditorApplication.isPlaying)
+        {
+            EditorUtility.DisplayDialog("Paper Benchmark",
+                "Press Play first (dedicated benchmark scene), then run this menu again.", "OK");
+            return;
+        }
+        if (UnityEngine.Object.FindObjectOfType<RenderBenchmark>() != null)
+        {
+            EditorUtility.DisplayDialog("Paper Benchmark",
+                "A benchmark is already running.", "OK");
+            return;
+        }
+        Debug.Log("===== [Paper Benchmark] START: Capture Figure 9. Wait for DONE. =====");
+        var go = new GameObject("RenderBenchmarkFigures");
+        var rb = go.AddComponent<RenderBenchmark>();
+        rb.FigureCapture = true;
     }
 }

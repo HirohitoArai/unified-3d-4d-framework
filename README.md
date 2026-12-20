@@ -1,6 +1,8 @@
 # A Unified Framework for 3D/4D Visualization and Simulation
+
+Repository: `unified-3d-4d-framework`
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17621258.svg)](https://doi.org/10.5281/zenodo.17621258)
 
 This repository provides a Unity implementation of the software described in the accompanying paper. The current implementation and evaluation in this repository cover 3D and 4D.
 
@@ -32,15 +34,15 @@ The current release includes the following components (3D/4D).
 *   **Topology/geometry separation**: The data model separates connectivity (topology) and embedding (geometry) to support additional systems (e.g., physics simulation).
 
 ## Environment Setup
-- **Unity**: 2022.3.6f1 or later (LTS recommended).
+- **Unity**: 2022.3.62f2 (the version this project is saved with; see `ProjectSettings/ProjectVersion.txt`).
 - **OS tested**: Windows 10/11 (64-bit). Other OS versions are not validated in this repository.
 - **GPU/Driver**: No special requirement beyond Unity’s system requirements.
 
 Setup steps:
 1. Clone this repository (or download the source as a ZIP).
 2. Open **Unity Hub** → **Add** → select the repository folder.
-3. Open the project with **Unity 2022.3.6f1+**.
-4. Open a scene under `Assets/Scenes` and press **Play**.
+3. Open the project with **Unity 2022.3.62f2**.
+4. Open `Assets/Scenes/SampleScene.unity` and press **Play**.
 
 Notes:
 - Performance and responsiveness depend on mesh size and the selected operation.
@@ -52,10 +54,8 @@ You can generate a mesh from point cloud data and save it.
 
 <img width="800" alt="CreateConvexHull" src="https://github.com/user-attachments/assets/83dc93ac-5a43-4cf3-a14e-2ad50493924c">
 
-1.  From the top menu bar in the Unity Editor, click **[Tool]** → **[3DMesh/4DMesh]**.
-2.  Choose the desired save format:
-*   **Scriptable Object**: A Unity-native format that can be directly attached to a GameObject.
-*   **JSON**: A human-readable format. Allows you to inspect the mesh data structure but cannot be used directly in the scene without conversion.
+1.  From the top menu bar in the Unity Editor, click **Tools** → **Generate 3D Convex Mesh** or **Generate 4D Convex Mesh**, then choose a shape (3D: Cube / Tetra / Pole / Random; 4D: Cube / Pole / Random).
+2.  Choose where to save the generated mesh. It is saved as a ScriptableObject asset that can be directly attached to a GameObject. To inspect or exchange the data as JSON or Plex, convert the asset afterwards (see "Importing & Exporting `.plex` Files" below).
 
 ### Performing a Boolean Operation
 
@@ -67,27 +67,23 @@ You can perform Boolean operations on two meshes in Play Mode.
 1.  Enter **Play Mode** in the Unity Editor.
 2.  In the **Hierarchy** window, select the `BooleanManager3D` or `BooleanManager4D` GameObject.
 3.  In the **Inspector** window, find the **Boolean Manager (Script)** component.
-4.  Click the three dots (⋮) icon on the component and select the type of operation you want to execute (e.g., `Union`, `Intersection`).
+4.  Click the three dots (⋮) icon on the component and select the type of operation you want to execute (`Run UnionBoolean`, `Run IntersectionBoolean`, or `Run Difference (B - A)`).
 
 <img height="250" alt="ConvertJSON" src="https://github.com/user-attachments/assets/ea5fc84b-0b7e-4c7b-9cb1-a7b567303c9f" />
 <img height="250" alt="Convert" src="https://github.com/user-attachments/assets/10dac4c9-d0e8-48c1-9e4e-21b6bf2cac1a" />
 
-5. JSON will be generated in the `Assets` folder, so right-click and select `Convert to 3D/4D Mesh(ScriptableObject)` to convert it to a scriptable object.
+5. A Plex JSON file (`ResultMesh3D_<Operation>.json` or `ResultMesh4D_<Operation>.json`, with the dimension in the name) will be generated in the `Assets` folder. An empty result is written as an explicit empty mesh. Select the file and use **Assets → Mesh Data → JSON to ScriptableObject** to convert it to a ScriptableObject that can be attached to a `RenderMesh3D`/`RenderMesh4D` or used as the input of a further Boolean operation. Each result facet owns its vertex slots (no approximate vertex merging on save), so coordinates, facet order, vertex order within a facet, and normals are preserved as computed.
+
+The example meshes referenced by `SampleScene` are in `Assets/MeshData/MeshData3D` and `Assets/MeshData/MeshData4D` (Cube, Random, and the 3D Hollow Cube). These are the scene's example inputs; the paper benchmark inputs are the fixed arrays in `Assets/PaperBenchmark/PaperObjects3D.cs` / `PaperObjects4D.cs` and are not the same data (for example, the benchmark Hollow shapes differ from the scene's 3D Hollow Cube asset).
 
 ### Importing & Exporting `.plex` Files
-#### Export
-1. right-click the mesh-data(ScriptableObject).
-2. click the `Export as plex file`.
+All conversions are under **Assets** → **Mesh Data** in the top menu bar
+(the same items appear when right-clicking in the Project window).
+Select the source file in the Project window first where noted.
 
-#### Import
-1. Right-click a blank area of the Project window.
-2. click the `Import from plex file`.
-3. Select the plex file.
-
-#### Convert plex to JSON
-1. Right-click a blank area of the Project window.
-2. click the `Convert plex to JSON`.
-3. Select the plex file.
+*   **ScriptableObject to Plex** / **ScriptableObject to JSON**: export the selected mesh-data asset.
+*   **Plex to ScriptableObject** / **JSON to ScriptableObject**: import a Plex or JSON file as a mesh-data asset.
+*   **Plex to JSON** / **JSON to Plex**: convert between the two file formats.
 
 ## Component Reference
 This section provides a detailed breakdown of the core components (C# scripts) used in this framework.
@@ -127,8 +123,8 @@ This section provides a detailed breakdown of the core components (C# scripts) u
 
 ### PhysicsManager
 **Path:**
-*   **3D:** `Assets/Scripts/3D/physics3D/PhysicsManager3D.cs`
-*   **4D:** `Assets/Scripts/4D/physics4D/PhysicsManager4D.cs`
+*   **3D:** `Assets/Scripts/3D/Physics3D/PhysicsManager3D.cs`
+*   **4D:** `Assets/Scripts/4D/Physics4D/PhysicsManager4D.cs`
 
 **Properties**
 *   **No**
@@ -138,8 +134,8 @@ Attach this component to the only one empty object to enable physics.
 
 ### Collider
 **Path:**
-*   **3D:** `Assets/Scripts/3D/physics3D/Collider3D.cs`
-*   **4D:** `Assets/Scripts/4D/physics4D/Collider4D.cs`
+*   **3D:** `Assets/Scripts/3D/Physics3D/Collider3D.cs`
+*   **4D:** `Assets/Scripts/4D/Physics4D/Collider4D.cs`
 
 **Properties**
 *   **No**
@@ -149,8 +145,8 @@ Attach this component to the object you want to add collision detection to.
 
 ### PhysicsBody
 **Path:**
-*   **3D:** `Assets/Scripts/3D/physics3D/PhysicsBody3D.cs`
-*   **4D:** `Assets/Scripts/4D/physics4D/PhysicsBody4D.cs`
+*   **3D:** `Assets/Scripts/3D/Physics3D/PhysicsBody3D.cs`
+*   **4D:** `Assets/Scripts/4D/Physics4D/PhysicsBody4D.cs`
 
 **Properties**
 *   **Mass**: Controls the object's total mass, influencing its inertia and reaction to forces.
@@ -163,37 +159,52 @@ Attach this component to the object you want to add collision detection to.
 
 ### BooleanManager
 **Path:**
-*   **3D:** `Assets/Scripts/3D/Boolean3D/BooleanManager3D.cs`
+*   **3D:** `Assets/Scripts/3D/Mesh3D/BooleanManager3D.cs`
 *   **4D:** `Assets/Scripts/4D/Boolean4D/BooleanManager4D.cs`
 
 **Properties**
 *   **Object A**: The first mesh to be used in the operation. 
 *   **Object B**: The second mesh to be used in the operation.  
-*   **CELLSIZE**: Spatial division cell size.
+*   **CELLSIZE**: Cell size of the spatial grid. The standard implementation (broad-phase all-pairs + AABB, inside/outside all-search) does not use the grid, so this value does not affect normal Boolean operations; it is used only by the grid modes kept for the ablation experiment in `Assets/PaperBenchmark` (which sets it to 0.1). Inspector defaults are 0.2 (3D) and 0.3 (4D).
+
+## Project Structure
+
+Only what the framework, the example scene, and the paper benchmarks need is kept.
+
+```text
+Assets/
+  Scenes/           SampleScene (the example scene)
+  Scripts/          Runtime code
+    3D/  4D/        Mesh, Boolean, World, Physics, and Math, per dimension
+    Core.cs         Shared data types
+    BooleanResult.cs  Shared Boolean result selection/saving
+  Editor/           Mesh generation and JSON/Plex conversion menus
+    PlexData/       Plex reader/writer used by the converter
+  MeshData/         Example meshes referenced by SampleScene (3D/4D)
+  Materials/        Object1 material used by the scene and benchmarks
+  PaperBenchmark/   Paper measurement code (see its README.md)
+  Plugins/          Crc32.NET.dll (Plex CRC)
+  Settings/         URP settings referenced by ProjectSettings
+  TextMesh Pro/     Only the font, settings, and shaders the scene uses
+Packages/           Unity package manifest
+ProjectSettings/    Unity project settings
+Verification/       Paper verification material (Plex spec/tests,
+                    Experiment 2 analysis, SciPy reference volumes,
+                    input ridge tally, reference data; see its README)
+```
+
+Benchmark runs write `paper_*.csv` / `.png` / `.bin` outputs to the project
+root, and the dedicated render benchmark scene is generated under
+`Assets/PaperBenchmark/` at run time. Those are run outputs, not part of
+the project; they are excluded by `.gitignore` and can be deleted freely.
+See `Assets/PaperBenchmark/README.md` for the benchmark menus (Tables 5-7,
+Figure 9, and the grid ablation experiment).
 
 ## Citation
 
-If you use this software in your research, please cite it as:
-
-```bibtex
-@software{hirohitoarai_2025_17621258,
-  author       = {HirohitoArai},
-  title        = {HirohitoArai/ND-Framework: 1.0.0},
-  month        = nov,
-  year         = 2025,
-  publisher    = {Zenodo},
-  version      = {1.0.0},
-  doi          = {10.5281/zenodo.17621258},
-  url          = {https://doi.org/10.5281/zenodo.17621258},
-  swhid        = {swh:1:dir:22b8e0707fee618f119a3205834f05293b52dbdc
-                   ;origin=https://doi.org/10.5281/zenodo.17621257;vi
-                   sit=swh:1:snp:9ab61b16f5140fb5687167eaa274059c9bcd
-                   1839;anchor=swh:1:rel:8fbcbb700b7ad25ee49932641a68
-                   a6ee5055f75f;path=HirohitoArai-ND-
-                   Framework-57440e6
-                  },
-}
-```
+If you use this software in your research, please cite the accompanying
+paper. A DOI for this release will be added here when it is assigned;
+the DOI of the previous release does not cover this code.
 
 ## License
 This project is licensed under the MIT License.

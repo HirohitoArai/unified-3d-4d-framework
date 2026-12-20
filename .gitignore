@@ -97,3 +97,24 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# Paper benchmark run outputs (written to the project root)
+/paper_*.csv
+/paper_*.png
+/paper_*.bin
+/paper_*.log
+
+# Dedicated render benchmark scene (created by menu at run time;
+# a generated copy, not a project scene)
+/Assets/PaperBenchmark/RenderBenchmarkScene.unity
+/Assets/PaperBenchmark/RenderBenchmarkScene.unity.meta
+
+# Boolean operation results saved into Assets/ (Play mode)
+/Assets/ResultMesh3D_*.json
+/Assets/ResultMesh3D_*.json.meta
+/Assets/ResultMesh4D_*.json
+/Assets/ResultMesh4D_*.json.meta
+
+# FPS profiler logs saved into Assets/
+/Assets/FPS_Logs/
+/Assets/FPS_Logs.meta

@@ -6,6 +6,7 @@ using System.IO;
 using System.Text;
 using Core;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -764,6 +765,7 @@ public static class MeshDataPlexConverter
     )
     {
         PlexDataValidator.Validate(data);
+        ValidateFloatRange(data);
 
         switch (data.Dimension)
         {
@@ -775,8 +777,11 @@ public static class MeshDataPlexConverter
 
             default:
                 throw new InvalidDataException(
-                    $"Unsupported dimension: " +
-                    data.Dimension
+                    "Unsupported dimension: " +
+                    data.Dimension +
+                    ". This Unity converter supports only " +
+                    "dimensions 3 and 4 (implementation " +
+                    "limitation)."
                 );
         }
     }
@@ -880,6 +885,8 @@ public static class MeshDataPlexConverter
 
         data.VertexCount =
             (ulong)data.Vertices.Count;
+
+        PlexDataValidator.Validate(data);
 
         return data;
     }
@@ -1002,6 +1009,8 @@ public static class MeshDataPlexConverter
         data.VertexCount =
             (ulong)data.Vertices.Count;
 
+        PlexDataValidator.Validate(data);
+
         return data;
     }
 
@@ -1051,8 +1060,11 @@ public static class MeshDataPlexConverter
                     (float)facet.Normal.Coordinates[2]
                 );
 
+            // Ordered, not the sorting constructor: the stored
+            // facet keeps the file's vertex order. Sorting is only
+            // for set-comparison keys (FacetInfo3D.SortedKey).
             asset.SurfaceFaces[i] =
-                new FacetInfo3D(
+                FacetInfo3D.Ordered(
                     (int)facet.Indices[0],
                     (int)facet.Indices[1],
                     (int)facet.Indices[2],
@@ -1111,8 +1123,11 @@ public static class MeshDataPlexConverter
                     (float)facet.Normal.Coordinates[3]
                 );
 
+            // Ordered, not the sorting constructor: the stored
+            // facet keeps the file's vertex order. Sorting is only
+            // for set-comparison keys (FacetInfo4D.SortedKey).
             asset.SurfaceFaces[i] =
-                new FacetInfo4D(
+                FacetInfo4D.Ordered(
                     (int)facet.Indices[0],
                     (int)facet.Indices[1],
                     (int)facet.Indices[2],
@@ -1128,6 +1143,55 @@ public static class MeshDataPlexConverter
     // Utilities
     // =====================================================================
 
+    // MeshData assets store single-precision coordinates, so a
+    // finite double outside the float range must be rejected
+    // instead of silently becoming Infinity in the asset.
+    private static void ValidateFloatRange(PlexData data)
+    {
+        for (int i = 0; i < data.Vertices.Count; i++)
+        {
+            ValidateFloatVector(
+                data.Vertices[i], data.Dimension,
+                "Vertex " + i);
+        }
+        for (int i = 0; i < data.Facets.Count; i++)
+        {
+            ValidateFloatVector(
+                data.Facets[i].Normal, data.Dimension,
+                "Facet " + i + " normal");
+        }
+    }
+
+    private static void ValidateFloatVector(
+        PlexVector vector, int dimension, string what)
+    {
+        bool allZeroInFloat = true;
+        for (int i = 0; i < dimension; i++)
+        {
+            double value = vector.Coordinates[i];
+            if (value > float.MaxValue ||
+                value < -float.MaxValue)
+            {
+                throw new InvalidDataException(
+                    what + " coordinate " + i + " (" + value +
+                    ") does not fit in the single-precision " +
+                    "MeshData asset.");
+            }
+            if ((float)value != 0f)
+                allZeroInFloat = false;
+        }
+        // A facet normal is non-zero in double (validated), but a
+        // tiny one would become the zero vector in the float asset
+        // and silently lose the facet orientation.
+        if (allZeroInFloat &&
+            what.EndsWith(" normal", StringComparison.Ordinal))
+        {
+            throw new InvalidDataException(
+                what + " becomes the zero vector in the " +
+                "single-precision MeshData asset.");
+        }
+    }
+
     private static PlexData CreatePlexData(
         int dimension
     )
@@ -1136,7 +1200,9 @@ public static class MeshDataPlexConverter
         {
             Dimension = dimension,
             Precision = PlexPrecision.Single,
-            SoftwareName = "Unity MeshData Converter",
+            // Plain transfer: no fixed software name and no
+            // conversion-time stamp (defaults are "" and 0).
+            SoftwareName = "",
             Vertices = new List<PlexVector>(),
             Facets = new List<PlexFacet>()
         };
@@ -1170,63 +1236,72 @@ public static class PlexJsonConverter
     {
         PlexDataValidator.Validate(data);
 
-        PlexJsonData jsonData =
-            new PlexJsonData
-            {
-                Dimension = data.Dimension,
-                Vertices =
-                    new List<List<double>>(),
-                Facets =
-                    new List<PlexJsonFacet>()
-            };
-
+        // Plain transfer of the values as they are: times and
+        // software name are written as stored (defaults 0 and
+        // empty), never replaced by the conversion time or a
+        // fixed name. Unknown chunks have no place in the JSON
+        // form and are dropped here.
+        var jsonVertices = new JArray();
         foreach (PlexVector vertex in data.Vertices)
         {
-            jsonData.Vertices.Add(
-                ToList(
-                    vertex,
-                    data.Dimension
-                )
-            );
+            jsonVertices.Add(new JArray(
+                ToList(vertex, data.Dimension)));
         }
 
+        var jsonFacets = new JArray();
         foreach (PlexFacet facet in data.Facets)
         {
-            PlexJsonFacet jsonFacet =
-                new PlexJsonFacet
-                {
-                    Indices =
-                        new List<uint>(),
-                    Normal =
-                        ToList(
-                            facet.Normal,
-                            data.Dimension
-                        ),
-                    Center =
-                        ToList(
-                            facet.Center,
-                            data.Dimension
-                        )
-                };
+            var jsonIndices = new JArray();
+            for (int i = 0; i < data.Dimension; i++)
+                jsonIndices.Add(facet.Indices[i]);
 
-            for (int i = 0;
-                 i < data.Dimension;
-                 i++)
+            var jsonFacet = new JObject
             {
-                jsonFacet.Indices.Add(
-                    facet.Indices[i]
-                );
+                ["indices"] = jsonIndices,
+                ["normal"] = new JArray(
+                    ToList(facet.Normal, data.Dimension))
+            };
+            // Omitted when the data has no CENT/CNTD chunk, so a
+            // round trip through JSON does not add one.
+            if (data.HasCenterChunk && facet.Center != null)
+            {
+                jsonFacet["center"] = new JArray(
+                    ToList(facet.Center, data.Dimension));
             }
-
-            jsonData.Facets.Add(jsonFacet);
+            jsonFacets.Add(jsonFacet);
         }
 
-        return JsonConvert.SerializeObject(
-            jsonData,
-            Formatting.Indented
-        );
+        var root = new JObject
+        {
+            ["dimension"] = data.Dimension,
+            ["softwarename"] = data.SoftwareName ?? "",
+            ["creationtime"] = data.CreationTime,
+            ["modifiedtime"] = data.ModifiedTime,
+            ["vertexprecision"] =
+                PrecisionName(data.VertexPrecision),
+            ["normalprecision"] =
+                PrecisionName(data.NormalPrecision),
+            ["centerprecision"] =
+                PrecisionName(data.CenterPrecision),
+            ["vertices"] = jsonVertices,
+            ["facets"] = jsonFacets
+        };
+
+        return root.ToString(Formatting.Indented);
     }
 
+    // The JSON form is checked strictly by token type and length:
+    // numbers that must be integers (dimension, times, indices)
+    // must be JSON integers, so a fractional index such as 1.5 (or
+    // 1.0) is rejected instead of being truncated, and strings,
+    // booleans and nulls are not coerced into numbers. Coordinate
+    // arrays must have exactly dimension finite numbers. Unknown
+    // properties and duplicate properties are rejected. Absent
+    // optional fields take the unified defaults: creation/modified
+    // time 0, software name empty, single precision. Conversion
+    // never stamps the conversion time or a fixed software name;
+    // present values are transferred as-is. Unknown chunks have no
+    // place in the JSON form and are dropped by ToJson.
     public static PlexData FromJson(
         string json
     )
@@ -1238,108 +1313,118 @@ public static class PlexJsonConverter
             );
         }
 
-        PlexJsonData jsonData;
+        JObject root = ParseJsonObject(json);
+        RejectUnknownProperties(
+            root,
+            "JSON",
+            "dimension", "softwarename", "creationtime",
+            "modifiedtime", "vertexprecision", "normalprecision",
+            "centerprecision", "vertices", "facets");
 
-        try
+        int dimension = ReadDimension(root);
+        JArray jsonVertices =
+            RequiredArray(root, "vertices");
+        JArray jsonFacets =
+            RequiredArray(root, "facets");
+
+        PlexData data = new PlexData
         {
-            jsonData =
-                JsonConvert.DeserializeObject<PlexJsonData>(
-                    json
-                );
-        }
-        catch (JsonException exception)
+            Dimension = dimension,
+            SoftwareName =
+                ReadOptionalString(root, "softwarename"),
+            CreationTime =
+                ReadOptionalUInt64(root, "creationtime"),
+            ModifiedTime =
+                ReadOptionalUInt64(root, "modifiedtime"),
+            VertexPrecision = ReadPrecision(
+                root, "vertexprecision"),
+            NormalPrecision = ReadPrecision(
+                root, "normalprecision"),
+            CenterPrecision = ReadPrecision(
+                root, "centerprecision"),
+            Vertices = new List<PlexVector>(),
+            Facets = new List<PlexFacet>(),
+            // Unknown chunks are not restored from JSON.
+            UnknownChunks = new List<PlexUnknownChunk>()
+        };
+
+        for (int i = 0; i < jsonVertices.Count; i++)
         {
-            throw new InvalidDataException(
-                "Invalid Plex JSON: " +
-                exception.Message,
-                exception
-            );
+            data.Vertices.Add(ToPlexVector(
+                ReadCoordinates(
+                    jsonVertices[i], dimension,
+                    "Vertex " + i),
+                dimension));
         }
 
-        ValidateJsonData(jsonData);
-
-        PlexData data =
-            new PlexData
-            {
-                Dimension = jsonData.Dimension,
-                Precision = PlexPrecision.Single,
-                SoftwareName = "Unity JSON Converter",
-                Vertices =
-                    new List<PlexVector>(),
-                Facets =
-                    new List<PlexFacet>()
-            };
-
-        foreach (List<double> coordinates
-                 in jsonData.Vertices)
-        {
-            data.Vertices.Add(
-                ToPlexVector(
-                    coordinates,
-                    data.Dimension
-                )
-            );
-        }
-
+        // Centers are either present on every facet or on none.
+        bool? hasCenters = null;
         for (int facetIndex = 0;
-             facetIndex < jsonData.Facets.Count;
+             facetIndex < jsonFacets.Count;
              facetIndex++)
         {
-            PlexJsonFacet jsonFacet =
-                jsonData.Facets[facetIndex];
-
-            ValidateJsonFacet(
+            JObject jsonFacet =
+                jsonFacets[facetIndex] as JObject;
+            if (jsonFacet == null)
+            {
+                throw new InvalidDataException(
+                    "Facet " + facetIndex +
+                    " must be a JSON object.");
+            }
+            RejectUnknownProperties(
                 jsonFacet,
-                data.Dimension,
+                "Facet " + facetIndex,
+                "indices", "normal", "center");
+
+            List<uint> indices = ReadIndices(
+                RequiredProperty(jsonFacet, "indices",
+                                 "Facet " + facetIndex),
+                dimension,
                 data.Vertices.Count,
-                facetIndex
-            );
+                facetIndex);
+            List<double> normal = ReadCoordinates(
+                RequiredProperty(jsonFacet, "normal",
+                                 "Facet " + facetIndex),
+                dimension,
+                "Facet " + facetIndex + " normal");
 
-            PlexFacet facet =
-                new PlexFacet(data.Dimension);
-
-            for (int i = 0;
-                 i < data.Dimension;
-                 i++)
+            JToken centerToken = jsonFacet["center"];
+            bool facetHasCenter =
+                centerToken != null &&
+                centerToken.Type != JTokenType.Null;
+            if (hasCenters == null)
             {
-                facet.Indices[i] =
-                    jsonFacet.Indices[i];
+                hasCenters = facetHasCenter;
+            }
+            else if (hasCenters.Value != facetHasCenter)
+            {
+                throw new InvalidDataException(
+                    "Facet center must be present for all " +
+                    "facets or for none.");
             }
 
+            PlexFacet facet = new PlexFacet(dimension);
+            for (int i = 0; i < dimension; i++)
+                facet.Indices[i] = indices[i];
             facet.Normal =
-                ToPlexVector(
-                    jsonFacet.Normal,
-                    data.Dimension
-                );
-
-            if (jsonFacet.Center != null &&
-                jsonFacet.Center.Count ==
-                data.Dimension)
-            {
-                facet.Center =
-                    ToPlexVector(
-                        jsonFacet.Center,
-                        data.Dimension
-                    );
-            }
-            else
-            {
-                facet.Center =
-                    CalculateCenter(
-                        data.Vertices,
-                        jsonFacet.Indices,
-                        data.Dimension
-                    );
-            }
-
+                ToPlexVector(normal, dimension);
+            facet.Center = facetHasCenter
+                ? ToPlexVector(
+                    ReadCoordinates(
+                        centerToken, dimension,
+                        "Facet " + facetIndex + " center"),
+                    dimension)
+                : CalculateCenter(
+                    data.Vertices, indices, dimension);
             data.Facets.Add(facet);
         }
 
+        data.HasCenterChunk =
+            hasCenters.HasValue && hasCenters.Value;
         data.VertexCount =
             (ulong)data.Vertices.Count;
 
         PlexDataValidator.Validate(data);
-
         return data;
     }
 
@@ -1349,22 +1434,303 @@ public static class PlexJsonConverter
     {
         try
         {
-            PlexJsonData data =
-                JsonConvert.DeserializeObject<PlexJsonData>(
-                    json
-                );
-
+            if (string.IsNullOrWhiteSpace(json))
+                return false;
+            JObject root = ParseJsonObject(json);
+            JToken dimension = root["dimension"];
             return
-                data != null &&
-                (data.Dimension == 3 ||
-                 data.Dimension == 4) &&
-                data.Vertices != null &&
-                data.Facets != null;
+                dimension != null &&
+                dimension.Type == JTokenType.Integer &&
+                dimension.Value<long>() >= 1 &&
+                root["vertices"] is JArray &&
+                root["facets"] is JArray;
         }
         catch
         {
             return false;
         }
+    }
+
+    private static JObject ParseJsonObject(string json)
+    {
+        try
+        {
+            using (var reader = new JsonTextReader(
+                       new StringReader(json)))
+            {
+                // Keep strings as strings (no date conversion)
+                // and numbers as double/long, so the token-type
+                // checks below see what was actually written.
+                reader.DateParseHandling =
+                    DateParseHandling.None;
+                reader.FloatParseHandling =
+                    FloatParseHandling.Double;
+                JObject root = JObject.Load(
+                    reader,
+                    new JsonLoadSettings
+                    {
+                        DuplicatePropertyNameHandling =
+                            DuplicatePropertyNameHandling.Error,
+                        CommentHandling =
+                            CommentHandling.Ignore
+                    });
+                if (reader.Read())
+                {
+                    throw new InvalidDataException(
+                        "Trailing content after the JSON object.");
+                }
+                return root;
+            }
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException(
+                "Invalid Plex JSON: " + exception.Message,
+                exception);
+        }
+    }
+
+    private static void RejectUnknownProperties(
+        JObject obj, string what, params string[] allowed)
+    {
+        foreach (JProperty property in obj.Properties())
+        {
+            bool known = false;
+            foreach (string name in allowed)
+            {
+                if (property.Name == name)
+                {
+                    known = true;
+                    break;
+                }
+            }
+            if (!known)
+            {
+                throw new InvalidDataException(
+                    what + " contains unknown property \"" +
+                    property.Name + "\".");
+            }
+        }
+    }
+
+    private static JToken RequiredProperty(
+        JObject obj, string name, string what)
+    {
+        JToken token = obj[name];
+        if (token == null)
+        {
+            throw new InvalidDataException(
+                what + " does not contain \"" + name + "\".");
+        }
+        return token;
+    }
+
+    private static JArray RequiredArray(
+        JObject root, string name)
+    {
+        JToken token = RequiredProperty(root, name, "JSON");
+        JArray array = token as JArray;
+        if (array == null)
+        {
+            throw new InvalidDataException(
+                "\"" + name + "\" must be a JSON array.");
+        }
+        return array;
+    }
+
+    private static int ReadDimension(JObject root)
+    {
+        JToken token =
+            RequiredProperty(root, "dimension", "JSON");
+        long dimension = ReadInteger(token, "dimension");
+        // The JSON form is N-dimensional: any positive dimension
+        // is accepted here, as in PlexParser. Only conversion to
+        // a Unity MeshData asset is limited to dimensions 3 and
+        // 4 (see MeshDataPlexConverter.ToAsset).
+        if (dimension < 1 || dimension > int.MaxValue)
+        {
+            throw new InvalidDataException(
+                "Dimension must be a positive integer: " +
+                dimension + ".");
+        }
+        return (int)dimension;
+    }
+
+    private static long ReadInteger(JToken token, string what)
+    {
+        if (token.Type != JTokenType.Integer)
+        {
+            throw new InvalidDataException(
+                what + " must be a JSON integer, not " +
+                token.Type + ": " + token + ".");
+        }
+        try
+        {
+            return token.Value<long>();
+        }
+        catch (Exception exception)
+            when (exception is OverflowException ||
+                  exception is FormatException ||
+                  exception is InvalidCastException ||
+                  exception is InvalidOperationException)
+        {
+            throw new InvalidDataException(
+                what + " is out of range: " + token + ".",
+                exception);
+        }
+    }
+
+    private static ulong ReadOptionalUInt64(
+        JObject root, string name)
+    {
+        JToken token = root[name];
+        if (token == null || token.Type == JTokenType.Null)
+            return 0;
+        if (token.Type != JTokenType.Integer)
+        {
+            throw new InvalidDataException(
+                name + " must be a JSON integer, not " +
+                token.Type + ": " + token + ".");
+        }
+        object value = ((JValue)token).Value;
+        if (value is ulong)
+            return (ulong)value;
+        if (!(value is long))
+        {
+            // Integers above long.MaxValue are not stored as
+            // long; parse the written digits directly so the
+            // full uint64 range is accepted and anything above
+            // it is rejected.
+            ulong parsed;
+            if (!ulong.TryParse(
+                    token.ToString(),
+                    System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo
+                        .InvariantCulture,
+                    out parsed))
+            {
+                throw new InvalidDataException(
+                    name + " is out of range: " + token + ".");
+            }
+            return parsed;
+        }
+        long signed = (long)value;
+        if (signed < 0)
+        {
+            throw new InvalidDataException(
+                name + " must not be negative: " + signed + ".");
+        }
+        return (ulong)signed;
+    }
+
+    private static string ReadOptionalString(
+        JObject root, string name)
+    {
+        JToken token = root[name];
+        if (token == null || token.Type == JTokenType.Null)
+            return "";
+        if (token.Type != JTokenType.String)
+        {
+            throw new InvalidDataException(
+                name + " must be a JSON string, not " +
+                token.Type + ".");
+        }
+        return token.Value<string>() ?? "";
+    }
+
+    private static PlexPrecision ReadPrecision(
+        JObject root, string name)
+    {
+        JToken token = root[name];
+        if (token == null || token.Type == JTokenType.Null)
+            return PlexPrecision.Single;
+        if (token.Type != JTokenType.String)
+        {
+            throw new InvalidDataException(
+                name + " must be a JSON string, not " +
+                token.Type + ".");
+        }
+        return ParsePrecision(token.Value<string>(), name);
+    }
+
+    private static List<double> ReadCoordinates(
+        JToken token, int dimension, string what)
+    {
+        JArray array = token as JArray;
+        if (array == null || array.Count != dimension)
+        {
+            throw new InvalidDataException(
+                what + " must be an array of exactly " +
+                dimension + " numbers.");
+        }
+        var values = new List<double>(dimension);
+        for (int i = 0; i < dimension; i++)
+        {
+            JToken element = array[i];
+            if (element.Type != JTokenType.Integer &&
+                element.Type != JTokenType.Float)
+            {
+                throw new InvalidDataException(
+                    what + "[" + i + "] must be a JSON " +
+                    "number, not " + element.Type + ".");
+            }
+            double value;
+            try
+            {
+                value = element.Value<double>();
+            }
+            catch (Exception exception)
+                when (exception is OverflowException ||
+                      exception is FormatException ||
+                      exception is InvalidCastException ||
+                      exception is InvalidOperationException)
+            {
+                throw new InvalidDataException(
+                    what + "[" + i + "] is out of range: " +
+                    element + ".",
+                    exception);
+            }
+            if (double.IsNaN(value) ||
+                double.IsInfinity(value))
+            {
+                throw new InvalidDataException(
+                    what + "[" + i + "] is not finite: " +
+                    value + ".");
+            }
+            values.Add(value);
+        }
+        return values;
+    }
+
+    private static List<uint> ReadIndices(
+        JToken token, int dimension, int vertexCount,
+        int facetIndex)
+    {
+        JArray array = token as JArray;
+        if (array == null || array.Count != dimension)
+        {
+            throw new InvalidDataException(
+                "Facet " + facetIndex +
+                " must contain exactly " + dimension +
+                " indices.");
+        }
+        var indices = new List<uint>(dimension);
+        for (int i = 0; i < dimension; i++)
+        {
+            long index = ReadInteger(
+                array[i],
+                "Facet " + facetIndex + " index " + i);
+            if (index < 0 || index >= vertexCount)
+            {
+                throw new InvalidDataException(
+                    "Facet " + facetIndex +
+                    " contains vertex index " + index +
+                    " outside the vertex count " +
+                    vertexCount + ".");
+            }
+            indices.Add((uint)index);
+        }
+        return indices;
     }
 
     private static List<double> ToList(
@@ -1444,99 +1810,35 @@ public static class PlexJsonConverter
         return center;
     }
 
-    private static void ValidateJsonData(
-        PlexJsonData data
+    private static string PrecisionName(
+        PlexPrecision precision
     )
     {
-        if (data == null)
-        {
-            throw new InvalidDataException(
-                "Could not deserialize JSON."
-            );
-        }
-
-        if (data.Dimension != 3 &&
-            data.Dimension != 4)
-        {
-            throw new InvalidDataException(
-                $"Unsupported dimension: " +
-                data.Dimension
-            );
-        }
-
-        if (data.Vertices == null)
-        {
-            throw new InvalidDataException(
-                "JSON does not contain vertices."
-            );
-        }
-
-        if (data.Facets == null)
-        {
-            throw new InvalidDataException(
-                "JSON does not contain facets."
-            );
-        }
-
-        for (int i = 0;
-             i < data.Vertices.Count;
-             i++)
-        {
-            if (data.Vertices[i] == null ||
-                data.Vertices[i].Count !=
-                data.Dimension)
-            {
-                throw new InvalidDataException(
-                    $"Vertex {i} must contain " +
-                    $"{data.Dimension} coordinates."
-                );
-            }
-        }
+        return precision == PlexPrecision.Double
+            ? "double"
+            : "single";
     }
 
-    private static void ValidateJsonFacet(
-        PlexJsonFacet facet,
-        int dimension,
-        int vertexCount,
-        int facetIndex
+    private static PlexPrecision ParsePrecision(
+        string name,
+        string field
     )
     {
-        if (facet == null)
+        if (name == "single")
         {
-            throw new InvalidDataException(
-                $"Facet {facetIndex} is null."
-            );
+            return PlexPrecision.Single;
         }
 
-        if (facet.Indices == null ||
-            facet.Indices.Count != dimension)
+        if (name == "double")
         {
-            throw new InvalidDataException(
-                $"Facet {facetIndex} must contain " +
-                $"{dimension} indices."
-            );
+            return PlexPrecision.Double;
         }
 
-        if (facet.Normal == null ||
-            facet.Normal.Count != dimension)
-        {
-            throw new InvalidDataException(
-                $"Facet {facetIndex} must contain " +
-                $"{dimension} normal coordinates."
-            );
-        }
-
-        for (int i = 0; i < dimension; i++)
-        {
-            if (facet.Indices[i] >= vertexCount)
-            {
-                throw new InvalidDataException(
-                    $"Facet {facetIndex} contains invalid " +
-                    $"vertex index {facet.Indices[i]}."
-                );
-            }
-        }
+        throw new InvalidDataException(
+            field + " must be \"single\" or \"double\": " + name
+        );
     }
+
 }
 
 // ============================================================================
@@ -1545,6 +1847,12 @@ public static class PlexJsonConverter
 
 internal static class PlexDataValidator
 {
+    private static readonly string[] KnownChunkTypes =
+    {
+        "META", "FACE", "VERT", "VERD",
+        "NORM", "NRMD", "CENT", "CNTD"
+    };
+
     public static void Validate(
         PlexData data
     )
@@ -1556,12 +1864,15 @@ internal static class PlexDataValidator
             );
         }
 
-        if (data.Dimension != 3 &&
-            data.Dimension != 4)
+        // N-dimensional, like PlexParser and the JSON form: any
+        // positive dimension is valid PlexData. Only conversion
+        // to a Unity MeshData asset is limited to dimensions 3
+        // and 4 (see MeshDataPlexConverter.ToAsset).
+        if (data.Dimension < 1)
         {
             throw new InvalidDataException(
-                $"Unsupported dimension: " +
-                data.Dimension
+                "Dimension must be positive: " +
+                data.Dimension + "."
             );
         }
 
@@ -1573,6 +1884,14 @@ internal static class PlexDataValidator
             );
         }
 
+        if ((ulong)data.Vertices.Count > 4294967296UL)
+        {
+            throw new InvalidDataException(
+                "Vertex count exceeds 2^32: " +
+                data.Vertices.Count + "."
+            );
+        }
+
         for (int i = 0;
              i < data.Vertices.Count;
              i++)
@@ -1580,7 +1899,8 @@ internal static class PlexDataValidator
             ValidateVector(
                 data.Vertices[i],
                 data.Dimension,
-                $"Vertex {i}"
+                "Vertex " + i,
+                false
             );
         }
 
@@ -1594,30 +1914,34 @@ internal static class PlexDataValidator
             if (facet == null)
             {
                 throw new InvalidDataException(
-                    $"Facet {i} is null."
+                    "Facet " + i + " is null."
                 );
             }
 
             if (facet.Indices == null ||
-                facet.Indices.Length <
+                facet.Indices.Length !=
                 data.Dimension)
             {
                 throw new InvalidDataException(
-                    $"Facet {i} does not contain " +
-                    $"enough indices."
+                    "Facet " + i + " must contain exactly " +
+                    data.Dimension + " indices."
                 );
             }
 
+            // Normals must be finite and non-zero; unit length
+            // is not required.
             ValidateVector(
                 facet.Normal,
                 data.Dimension,
-                $"Facet {i}.Normal"
+                "Facet " + i + ".Normal",
+                true
             );
 
             ValidateVector(
                 facet.Center,
                 data.Dimension,
-                $"Facet {i}.Center"
+                "Facet " + i + ".Center",
+                false
             );
 
             for (int j = 0;
@@ -1625,12 +1949,85 @@ internal static class PlexDataValidator
                  j++)
             {
                 if (facet.Indices[j] >=
-                    data.Vertices.Count)
+                    (ulong)data.Vertices.Count)
                 {
                     throw new InvalidDataException(
-                        $"Facet {i} contains invalid " +
-                        $"vertex index {facet.Indices[j]}."
+                        "Facet " + i +
+                        " contains vertex index " +
+                        facet.Indices[j] +
+                        " outside the vertex count " +
+                        data.Vertices.Count + "."
                     );
+                }
+            }
+        }
+
+        if (data.UnknownChunks != null)
+        {
+            foreach (PlexUnknownChunk unknown
+                     in data.UnknownChunks)
+            {
+                if (unknown == null ||
+                    unknown.Type == null ||
+                    unknown.Type.Length != 4 ||
+                    unknown.Payload == null)
+                {
+                    throw new InvalidDataException(
+                        "Unknown chunk must have a 4-character " +
+                        "type and a non-null payload."
+                    );
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    if (unknown.Type[i] < 0x20 ||
+                        unknown.Type[i] > 0x7E)
+                    {
+                        throw new InvalidDataException(
+                            "Unknown chunk type must be " +
+                            "printable ASCII: '" +
+                            unknown.Type + "'."
+                        );
+                    }
+                }
+                foreach (string known in KnownChunkTypes)
+                {
+                    if (unknown.Type == known)
+                    {
+                        throw new InvalidDataException(
+                            "Unknown chunk type '" +
+                            unknown.Type +
+                            "' is a known chunk type."
+                        );
+                    }
+                }
+                // Custom-chunk naming rule, as in PlexParser: a
+                // newly created chunk (Position < 0) must contain
+                // at least one lowercase letter; identifiers
+                // without one are reserved for standard chunks. A
+                // chunk retained from a file (Position >= 0) may
+                // be a future standard chunk and is exempt.
+                if (unknown.Position < 0)
+                {
+                    bool hasLowercase = false;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (unknown.Type[i] >= 'a' &&
+                            unknown.Type[i] <= 'z')
+                        {
+                            hasLowercase = true;
+                        }
+                    }
+                    if (!hasLowercase)
+                    {
+                        throw new InvalidDataException(
+                            "Custom chunk type '" +
+                            unknown.Type +
+                            "' must contain at least one " +
+                            "lowercase letter; identifiers " +
+                            "without one are reserved for " +
+                            "standard chunks."
+                        );
+                    }
                 }
             }
         }
@@ -1639,19 +2036,21 @@ internal static class PlexDataValidator
     private static void ValidateVector(
         PlexVector vector,
         int dimension,
-        string name
+        string name,
+        bool rejectZero
     )
     {
         if (vector == null ||
             vector.Coordinates == null ||
-            vector.Coordinates.Length < dimension)
+            vector.Coordinates.Length != dimension)
         {
             throw new InvalidDataException(
-                $"{name} must contain " +
-                $"{dimension} coordinates."
+                name + " must contain exactly " +
+                dimension + " coordinates."
             );
         }
 
+        bool allZero = true;
         for (int i = 0; i < dimension; i++)
         {
             double value =
@@ -1661,42 +2060,20 @@ internal static class PlexDataValidator
                 double.IsInfinity(value))
             {
                 throw new InvalidDataException(
-                    $"{name}[{i}] contains an " +
-                    $"invalid value: {value}."
+                    name + "[" + i + "] is not finite: " +
+                    value + "."
                 );
             }
+            if (value != 0.0)
+                allZero = false;
+        }
+        if (rejectZero && allZero)
+        {
+            throw new InvalidDataException(
+                name + " is the zero vector."
+            );
         }
     }
-}
-
-// ============================================================================
-// JSON DTO
-// ============================================================================
-
-[Serializable]
-internal sealed class PlexJsonData
-{
-    [JsonProperty("dimension")]
-    public int Dimension { get; set; }
-
-    [JsonProperty("vertices")]
-    public List<List<double>> Vertices { get; set; }
-
-    [JsonProperty("facets")]
-    public List<PlexJsonFacet> Facets { get; set; }
-}
-
-[Serializable]
-internal sealed class PlexJsonFacet
-{
-    [JsonProperty("indices")]
-    public List<uint> Indices { get; set; }
-
-    [JsonProperty("normal")]
-    public List<double> Normal { get; set; }
-
-    [JsonProperty("center")]
-    public List<double> Center { get; set; }
 }
 
 #endif

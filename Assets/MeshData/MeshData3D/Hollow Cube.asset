@@ -1,0 +1,224 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69f7d74654ce07b459ba0039a5bcd94a, type: 3}
+  m_Name: Hollow Cube
+  m_EditorClassIdentifier: Assembly-CSharp::MeshData3D
+  Vertices:
+  - {x: 0.7, y: 2.35, z: -1}
+  - {x: 0.7, y: 2.5833333, z: 1}
+  - {x: 0.7, y: 1.6499999, z: 1}
+  - {x: 0.7, y: 2.7, z: -1}
+  - {x: 0.7, y: 2.7, z: 1}
+  - {x: 0.5833333, y: 2.7, z: 1}
+  - {x: 0.35, y: 2.7, z: -1}
+  - {x: -0.35, y: 2.7, z: 1}
+  - {x: -0.7, y: 2.7, z: 1}
+  - {x: -0.7, y: 2.7, z: -1}
+  - {x: 0.7, y: 1.3, z: 1}
+  - {x: 0.7, y: 1.3, z: -1}
+  - {x: 0.5833333, y: 1.3, z: 1}
+  - {x: 0.34999996, y: 1.3, z: -1}
+  - {x: -0.35000002, y: 1.3, z: 1}
+  - {x: -0.7, y: 2.35, z: -1}
+  - {x: -0.7, y: 1.65, z: 1}
+  - {x: -0.7, y: 1.3, z: 1}
+  - {x: -0.7, y: 1.3, z: -1}
+  - {x: -0.7, y: 2.5833333, z: 1}
+  - {x: -1, y: 3, z: -1}
+  - {x: 0.7, y: 3, z: -1}
+  - {x: 1, y: 3, z: 1}
+  - {x: 1, y: 1, z: 1}
+  - {x: 1, y: 3, z: -1}
+  - {x: -1, y: 3, z: 1}
+  - {x: 1, y: 1, z: -1}
+  - {x: -1, y: 1, z: 1}
+  - {x: -1, y: 1, z: -1}
+  - {x: 0.70000005, y: 1, z: 1}
+  - {x: -1, y: 2.7, z: 1}
+  - {x: -1, y: 1.3, z: -1}
+  SurfaceFaces:
+  - V0: 0
+    V1: 1
+    V2: 2
+    Normal: {x: -1, y: 0, z: 0}
+  - V0: 0
+    V1: 1
+    V2: 3
+    Normal: {x: -1, y: 0, z: 0}
+  - V0: 1
+    V1: 3
+    V2: 4
+    Normal: {x: -1, y: 0, z: 0}
+  - V0: 3
+    V1: 4
+    V2: 5
+    Normal: {x: 0, y: -1, z: 0}
+  - V0: 3
+    V1: 5
+    V2: 6
+    Normal: {x: 0, y: -1, z: 0}
+  - V0: 5
+    V1: 6
+    V2: 7
+    Normal: {x: 0, y: -1, z: 0}
+  - V0: 6
+    V1: 7
+    V2: 8
+    Normal: {x: 0, y: -1, z: 0}
+  - V0: 6
+    V1: 8
+    V2: 9
+    Normal: {x: 0, y: -1, z: 0}
+  - V0: 0
+    V1: 2
+    V2: 10
+    Normal: {x: -1, y: 0, z: 0}
+  - V0: 0
+    V1: 10
+    V2: 11
+    Normal: {x: -1, y: 0, z: 0}
+  - V0: 10
+    V1: 11
+    V2: 12
+    Normal: {x: 0, y: 1, z: 0}
+  - V0: 11
+    V1: 12
+    V2: 13
+    Normal: {x: 0, y: 1, z: 0}
+  - V0: 12
+    V1: 13
+    V2: 14
+    Normal: {x: 0, y: 1, z: 0}
+  - V0: 15
+    V1: 16
+    V2: 17
+    Normal: {x: 1, y: 0, z: 0}
+  - V0: 15
+    V1: 17
+    V2: 18
+    Normal: {x: 1, y: 0, z: 0}
+  - V0: 8
+    V1: 9
+    V2: 19
+    Normal: {x: 1, y: 0, z: 0}
+  - V0: 9
+    V1: 15
+    V2: 19
+    Normal: {x: 1, y: 0, z: 0}
+  - V0: 15
+    V1: 16
+    V2: 19
+    Normal: {x: 1, y: 0, z: 0}
+  - V0: 13
+    V1: 14
+    V2: 17
+    Normal: {x: 0, y: 1, z: 0}
+  - V0: 13
+    V1: 17
+    V2: 18
+    Normal: {x: 0, y: 1, z: 0}
+  - V0: 3
+    V1: 9
+    V2: 20
+    Normal: {x: 0, y: 0, z: -1}
+  - V0: 3
+    V1: 20
+    V2: 21
+    Normal: {x: 0, y: 0, z: -1}
+  - V0: 22
+    V1: 23
+    V2: 24
+    Normal: {x: 1, y: 0, z: 0}
+  - V0: 22
+    V1: 24
+    V2: 25
+    Normal: {x: 0, y: 1, z: 0}
+  - V0: 20
+    V1: 24
+    V2: 25
+    Normal: {x: 0, y: 1, z: 0}
+  - V0: 23
+    V1: 24
+    V2: 26
+    Normal: {x: 1, y: 0, z: 0}
+  - V0: 23
+    V1: 26
+    V2: 27
+    Normal: {x: 0, y: -1, z: 0}
+  - V0: 11
+    V1: 21
+    V2: 24
+    Normal: {x: 0, y: 0, z: -1}
+  - V0: 20
+    V1: 27
+    V2: 28
+    Normal: {x: -1, y: 0, z: 0}
+  - V0: 20
+    V1: 25
+    V2: 27
+    Normal: {x: -1, y: 0, z: 0}
+  - V0: 26
+    V1: 27
+    V2: 28
+    Normal: {x: 0, y: -1, z: 0}
+  - V0: 11
+    V1: 24
+    V2: 26
+    Normal: {x: 0, y: 0, z: -1}
+  - V0: 10
+    V1: 17
+    V2: 27
+    Normal: {x: 0, y: 0, z: 1}
+  - V0: 10
+    V1: 27
+    V2: 29
+    Normal: {x: 0, y: 0, z: 1}
+  - V0: 4
+    V1: 22
+    V2: 29
+    Normal: {x: 0, y: 0, z: 1}
+  - V0: 22
+    V1: 23
+    V2: 29
+    Normal: {x: 0, y: 0, z: 1}
+  - V0: 8
+    V1: 17
+    V2: 27
+    Normal: {x: 0, y: 0, z: 1}
+  - V0: 8
+    V1: 27
+    V2: 30
+    Normal: {x: 0, y: 0, z: 1}
+  - V0: 4
+    V1: 22
+    V2: 30
+    Normal: {x: 0, y: 0, z: 1}
+  - V0: 22
+    V1: 25
+    V2: 30
+    Normal: {x: 0, y: 0, z: 1}
+  - V0: 9
+    V1: 18
+    V2: 20
+    Normal: {x: 0, y: 0, z: -1}
+  - V0: 18
+    V1: 20
+    V2: 31
+    Normal: {x: 0, y: 0, z: -1}
+  - V0: 11
+    V1: 26
+    V2: 31
+    Normal: {x: 0, y: 0, z: -1}
+  - V0: 26
+    V1: 28
+    V2: 31
+    Normal: {x: 0, y: 0, z: -1}

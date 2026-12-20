@@ -1,0 +1,71 @@
+boolean4d_mode=D standard (broad all-pairs+AABB, inside/outside all-search, candidate order unified)
+unity=2022.3.62f2
+platform=WindowsEditor
+os=Windows 11  (10.0.26300) 64bit
+editor=True playing=True
+git_commit=unknown (not a git checkout)
+cellsize=0.10
+eps_boolean4d=1E-06
+placement=ObjA at origin no rotation; ObjB shifted +0.5 on every axis no rotation
+difference=B-A
+exported=2026-12-19 22:14:10
+
+Cube verts 16 facets 47 min [-1. -1. -1. -1.] max [1. 1. 1. 1.]
+Pole verts 16 facets 47 min [-0.30000001 -0.30000001 -2.         -0.30000001] max [0.30000001 0.30000001 2.         0.30000001]
+Random verts 16 facets 53 min [-1.5 -1.5 -1.5 -1.5] max [1.5 1.5 1.5 1.5]
+Hollow Cube verts 256 facets 603 min [-1. -1. -1. -1.] max [1. 1. 1. 1.]
+{'a': 'Cube', 'b': 'Cube', 'op': 'Union', 'facets': 803, 'inside3000': 101, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 1606, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 1606, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 1606, 'boundary_0.0001_mismatch': 0}
+{'a': 'Cube', 'b': 'Cube', 'op': 'Intersection', 'facets': 200, 'inside3000': 20, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 400, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 400, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 400, 'boundary_0.0001_mismatch': 0}
+{'a': 'Cube', 'b': 'Cube', 'op': 'Difference', 'facets': 453, 'inside3000': 43, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 906, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 906, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 906, 'boundary_0.0001_mismatch': 0}
+{'a': 'Cube', 'b': 'Pole', 'op': 'Union', 'facets': 711, 'inside3000': 62, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 1422, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 1422, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 1422, 'boundary_0.0001_mismatch': 0}
+{'a': 'Cube', 'b': 'Pole', 'op': 'Intersection', 'facets': 285, 'inside3000': 1, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 570, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 570, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 570, 'boundary_0.0001_mismatch': 0}
+{'a': 'Cube', 'b': 'Pole', 'op': 'Difference', 'facets': 310, 'inside3000': 4, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 620, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 620, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 620, 'boundary_0.0001_mismatch': 0}
+{'a': 'Cube', 'b': 'Random', 'op': 'Union', 'facets': 6117, 'inside3000': 95, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 2, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 2}
+{'a': 'Cube', 'b': 'Random', 'op': 'Intersection', 'facets': 4075, 'inside3000': 24, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 1, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 1, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 2}
+{'a': 'Cube', 'b': 'Random', 'op': 'Difference', 'facets': 4330, 'inside3000': 37, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 2, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 4, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 4}
+{'a': 'Cube', 'b': 'Hollow Cube', 'op': 'Union', 'facets': 3225, 'inside3000': 86, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 1, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 1}
+{'a': 'Cube', 'b': 'Hollow Cube', 'op': 'Intersection', 'facets': 1321, 'inside3000': 10, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 2642, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 2642, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 2642, 'boundary_0.0001_mismatch': 0}
+{'a': 'Cube', 'b': 'Hollow Cube', 'op': 'Difference', 'facets': 2576, 'inside3000': 28, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 0}
+{'a': 'Pole', 'b': 'Pole', 'op': 'Union', 'facets': 730, 'inside3000': 10, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 1460, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 1460, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 1460, 'boundary_0.0001_mismatch': 0}
+{'a': 'Pole', 'b': 'Pole', 'op': 'Intersection', 'facets': 197, 'inside3000': 0, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 394, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 394, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 394, 'boundary_0.0001_mismatch': 0}
+{'a': 'Pole', 'b': 'Pole', 'op': 'Difference', 'facets': 449, 'inside3000': 5, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 898, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 898, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 898, 'boundary_0.0001_mismatch': 0}
+{'a': 'Pole', 'b': 'Random', 'op': 'Union', 'facets': 1264, 'inside3000': 66, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 2528, 'boundary_0.01_mismatch': 1, 'boundary_0.001_n': 2528, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 2528, 'boundary_0.0001_mismatch': 0}
+{'a': 'Pole', 'b': 'Random', 'op': 'Intersection', 'facets': 704, 'inside3000': 0, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 1408, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 1408, 'boundary_0.001_mismatch': 1, 'boundary_0.0001_n': 1408, 'boundary_0.0001_mismatch': 1}
+{'a': 'Pole', 'b': 'Random', 'op': 'Difference', 'facets': 1123, 'inside3000': 61, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 2246, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 2246, 'boundary_0.001_mismatch': 1, 'boundary_0.0001_n': 2246, 'boundary_0.0001_mismatch': 1}
+{'a': 'Pole', 'b': 'Hollow Cube', 'op': 'Union', 'facets': 3240, 'inside3000': 43, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 1, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 1}
+{'a': 'Pole', 'b': 'Hollow Cube', 'op': 'Intersection', 'facets': 1422, 'inside3000': 0, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 2844, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 2844, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 2844, 'boundary_0.0001_mismatch': 0}
+{'a': 'Pole', 'b': 'Hollow Cube', 'op': 'Difference', 'facets': 2964, 'inside3000': 38, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 1, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 1}
+{'a': 'Random', 'b': 'Random', 'op': 'Union', 'facets': 5732, 'inside3000': 105, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 2, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 4}
+{'a': 'Random', 'b': 'Random', 'op': 'Intersection', 'facets': 3626, 'inside3000': 29, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 3, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 3}
+{'a': 'Random', 'b': 'Random', 'op': 'Difference', 'facets': 4879, 'inside3000': 32, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 3, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 7}
+{'a': 'Random', 'b': 'Hollow Cube', 'op': 'Union', 'facets': 12451, 'inside3000': 101, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 2, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 8, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 8}
+{'a': 'Random', 'b': 'Hollow Cube', 'op': 'Intersection', 'facets': 8321, 'inside3000': 10, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 1, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 1, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 4, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 6}
+{'a': 'Random', 'b': 'Hollow Cube', 'op': 'Difference', 'facets': 11858, 'inside3000': 28, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 5, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 4, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 8}
+{'a': 'Hollow Cube', 'b': 'Hollow Cube', 'op': 'Union', 'facets': 8142, 'inside3000': 70, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 0}
+{'a': 'Hollow Cube', 'b': 'Hollow Cube', 'op': 'Intersection', 'facets': 4316, 'inside3000': 4, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 0}
+{'a': 'Hollow Cube', 'b': 'Hollow Cube', 'op': 'Difference', 'facets': 6275, 'inside3000': 34, 'mismatch3000': 0, 'interior_n': 1000, 'interior_mismatch': 0, 'boundary_0.01_n': 4000, 'boundary_0.01_mismatch': 0, 'boundary_0.001_n': 4000, 'boundary_0.001_mismatch': 0, 'boundary_0.0001_n': 4000, 'boundary_0.0001_mismatch': 0}
+{'a': 'Cube', 'b': 'Hollow Cube', 'op': 'Union', 'w': -0.75, 'ref_volume': 8.0, 'out_volume': 8.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Cube', 'b': 'Hollow Cube', 'op': 'Union', 'w': -0.25, 'ref_volume': 12.625, 'out_volume': 12.625, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Cube', 'b': 'Hollow Cube', 'op': 'Union', 'w': 0.25, 'ref_volume': 10.958984375, 'out_volume': 10.958984375, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Cube', 'b': 'Hollow Cube', 'op': 'Union', 'w': 0.75, 'ref_volume': 10.958984375, 'out_volume': 10.958984375, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Cube', 'b': 'Hollow Cube', 'op': 'Union', 'w': 1.25, 'ref_volume': 8.0, 'out_volume': 8.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Pole', 'b': 'Pole', 'op': 'Intersection', 'w': -0.19000000953674318, 'ref_volume': 0.0, 'out_volume': 0.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Pole', 'b': 'Pole', 'op': 'Intersection', 'w': 0.029999995231628385, 'ref_volume': 0.0, 'out_volume': 0.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Pole', 'b': 'Pole', 'op': 'Intersection', 'w': 0.24999999999999994, 'ref_volume': 0.04356000188827517, 'out_volume': 0.04356000188827517, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Pole', 'b': 'Pole', 'op': 'Intersection', 'w': 0.4700000047683715, 'ref_volume': 0.0, 'out_volume': 0.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Pole', 'b': 'Pole', 'op': 'Intersection', 'w': 0.6900000095367431, 'ref_volume': 0.0, 'out_volume': 0.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Union', 'w': -1.15, 'ref_volume': 0.9579882812499998, 'out_volume': 0.9579882812499998, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Union', 'w': -0.44999999999999996, 'ref_volume': 8.745160156249998, 'out_volume': 8.745160156249998, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Union', 'w': 0.25, 'ref_volume': 14.334988281249997, 'out_volume': 14.334988281249997, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Union', 'w': 0.9499999999999997, 'ref_volume': 11.765167968749997, 'out_volume': 11.765167968749997, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Union', 'w': 1.65, 'ref_volume': 2.7319414062499994, 'out_volume': 2.7319414062499994, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Intersection', 'w': -1.15, 'ref_volume': 0.0, 'out_volume': 0.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Intersection', 'w': -0.44999999999999996, 'ref_volume': 2.0352226562499993, 'out_volume': 2.0352226562499993, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Intersection', 'w': 0.25, 'ref_volume': 4.521972656249999, 'out_volume': 4.521972656249999, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Intersection', 'w': 0.9499999999999997, 'ref_volume': 3.462156249999999, 'out_volume': 3.462156249999999, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Intersection', 'w': 1.65, 'ref_volume': 0.0, 'out_volume': 0.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Difference', 'w': -1.15, 'ref_volume': 0.0, 'out_volume': 0.0, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Difference', 'w': -0.44999999999999996, 'ref_volume': 0.8896562499999998, 'out_volume': 0.8896562499999998, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Difference', 'w': 0.25, 'ref_volume': 4.514603515624999, 'out_volume': 4.514603515624999, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Difference', 'w': 0.9499999999999997, 'ref_volume': 5.9368476562499986, 'out_volume': 5.9368476562499986, 'grid_mismatch': 0, 'grid_n': 64000}
+{'a': 'Random', 'b': 'Random', 'op': 'Difference', 'w': 1.65, 'ref_volume': 2.7319414062499994, 'out_volume': 2.7319414062499994, 'grid_mismatch': 0, 'grid_n': 64000}
