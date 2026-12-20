@@ -118,3 +118,6 @@ InitTestScene*.unity*
 # FPS profiler logs saved into Assets/
 /Assets/FPS_Logs/
 /Assets/FPS_Logs.meta
+
+!/Verification/Plex/PlexV2.csproj
+!/Verification/Plex/validation-tests/PlexV2.ValidationTests.csproj
