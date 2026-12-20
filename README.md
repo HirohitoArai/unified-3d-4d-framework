@@ -1,13 +1,22 @@
-# A Unified Framework for 3D/4D Visualization and Simulation
-
-Repository: `unified-3d-4d-framework`
+# Unified Architecture for Editing and Visualizing 4D Shapes
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-This repository provides a Unity implementation of the software described in the accompanying paper. The current implementation and evaluation in this repository cover 3D and 4D.
+Unity implementation for the paper "A Unified Architecture for Editing
+and Visualizing 4D Shapes: Implementation and Evaluation of Boolean
+Operations and the Plex Mesh Exchange Format". Shape generation,
+Boolean operations, cross-section visualization, first-person
+navigation, and XPBD-based dynamic vertex updates share one mesh
+representation; meshes are exchanged through the Plex format.
 
-## ✨ Features
-The current release includes the following components (3D/4D).
+Scope: the integrated implementation and its evaluation in the paper
+cover 4D. The repository also contains the 3D counterparts (rendering,
+navigation, physics, Boolean operations); in the paper, 3D is measured
+for Boolean operations only. The Plex format is parameterized by
+dimension (see `Verification/Plex/PLEX_SPEC.md`); Unity-side asset
+conversion supports 3D and 4D.
+
+## Features
 
 <table border="0" align="center">
   <tr>
@@ -28,148 +37,194 @@ The current release includes the following components (3D/4D).
   </tr>
 </table>
 
-*   **Convex Hull Generation**: Generate convex meshes from point clouds (Quickhull-based implementation).
-*   **Interactive 4D Visualization**: Explore 4D objects by viewing their 3D cross-sections through hyperplane slicing.
-*   **Boolean Operations**: Perform Union, Intersection, and Difference operations on 3D/4D meshes interactively during Play Mode. Latency depends on mesh complexity.
-*   **Topology/geometry separation**: The data model separates connectivity (topology) and embedding (geometry) to support additional systems (e.g., physics simulation).
+- **Convex hull generation** [3D/4D]: Quickhull-based generation of
+  convex meshes for preset point sets (Cube, Tetra, Pole, Random).
+- **4D visualization** [4D]: 3D cross-sections of 4D objects by
+  hyperplane slicing, with first-person navigation.
+- **Boolean operations** [3D/4D]: Union, Intersection, and Difference
+  (B − A) in Play Mode. In the paper's measurements the 4D common
+  processing time was 58.20–2,206.11 ms depending on the input pair.
+  A non-empty result can be saved, reloaded, displayed, and used as
+  input to a further Boolean operation.
+- **Plex mesh exchange**: binary `.plex` files and a JSON form of the
+  common part of the specification (unknown chunks and chunk order are
+  not preserved in JSON), with conversion menus between
+  ScriptableObject assets, Plex, and JSON.
+- **Topology/geometry separation**: vertex indices and vertex
+  coordinates are stored separately, so vertex coordinates can change
+  dynamically (e.g. under XPBD) while the same mesh representation is
+  used for rendering.
+
+<img width="800" alt="Framework flow" src="docs/images/framework-flow.png">
+
+*How the parts connect: the same mesh data (topology in blue,
+geometry in red) flows through generation and Boolean operations on
+the left, and through coordinate transformation and hyperplane
+slicing to the rendered cross-section on the right.*
 
 ## Environment Setup
-- **Unity**: 2022.3.62f2 (the version this project is saved with; see `ProjectSettings/ProjectVersion.txt`).
-- **OS tested**: Windows 10/11 (64-bit). Other OS versions are not validated in this repository.
-- **GPU/Driver**: No special requirement beyond Unity’s system requirements.
 
-Setup steps:
+- **Unity**: 2022.3.62f2 (the version this project was saved with; see
+  `ProjectSettings/ProjectVersion.txt`).
+- **OS tested**: Windows 11 (64-bit). Other operating systems are
+  untested.
+- **GPU/Driver**: none beyond Unity's system requirements.
+
 1. Clone this repository (or download the source as a ZIP).
 2. Open **Unity Hub** → **Add** → select the repository folder.
 3. Open the project with **Unity 2022.3.62f2**.
 4. Open `Assets/Scenes/SampleScene.unity` and press **Play**.
 
-Notes:
-- Performance and responsiveness depend on mesh size and the selected operation.
+### Controls (Play Mode)
 
+- **W/A/S/D**: move; **mouse**: look around.
+- **Left Ctrl + mouse left/right** (4D): rotate in the XW plane.
+- **Esc**: release the cursor; click to lock it again.
 
-## 🔧 Usage
+`SampleScene` contains both a 3D world and a 4D world, each with its
+own character and camera, and the XPBD physics setup already assembled.
+
+## Usage
+
 ### Creating a Convex Hull Mesh
-You can generate a mesh from point cloud data and save it.
 
-<img width="800" alt="CreateConvexHull" src="https://github.com/user-attachments/assets/83dc93ac-5a43-4cf3-a14e-2ad50493924c">
-
-1.  From the top menu bar in the Unity Editor, click **Tools** → **Generate 3D Convex Mesh** or **Generate 4D Convex Mesh**, then choose a shape (3D: Cube / Tetra / Pole / Random; 4D: Cube / Pole / Random).
-2.  Choose where to save the generated mesh. It is saved as a ScriptableObject asset that can be directly attached to a GameObject. To inspect or exchange the data as JSON or Plex, convert the asset afterwards (see "Importing & Exporting `.plex` Files" below).
+1. In the top menu bar, click **Tools** → **Generate 3D Convex Mesh**
+   or **Generate 4D Convex Mesh**, then choose a shape (3D: Cube /
+   Tetra / Pole / Random; 4D: Cube / Pole / Random). The point sets
+   are fixed presets; Random is a fixed set of 16 points.
+2. Choose where to save the generated mesh. It is saved as a
+   ScriptableObject asset; assign it to the **Mesh Data** field of a
+   `RenderMesh3D`/`RenderMesh4D` component to display it. To exchange
+   it as JSON or Plex, convert the asset afterwards (see
+   "Importing & Exporting Meshes" below).
 
 ### Performing a Boolean Operation
 
-You can perform Boolean operations on two meshes in Play Mode.
+<img width="800" alt="Cross-sections of Boolean operation results" src="docs/images/boolean-sections.png">
 
-<img width="400" alt="ClickPlay" src="https://github.com/user-attachments/assets/b09c9001-f24e-4dd6-bd7a-12d10b5fe4c2">
-<img width="500" alt="BooleanOperation" src="https://github.com/user-attachments/assets/44671ce9-6065-41a8-b502-b0aafec27604">
+*What a result looks like when displayed: cross-sections of 4D
+Boolean results from the paper — (top) Cube ∪ Hollow Cube,
+Random − Hollow Cube, Random ∪ Random; (bottom) Random − Random,
+Hollow Cube − Hollow Cube, Cube − Pole.*
 
-1.  Enter **Play Mode** in the Unity Editor.
-2.  In the **Hierarchy** window, select the `BooleanManager3D` or `BooleanManager4D` GameObject.
-3.  In the **Inspector** window, find the **Boolean Manager (Script)** component.
-4.  Click the three dots (⋮) icon on the component and select the type of operation you want to execute (`Run UnionBoolean`, `Run IntersectionBoolean`, or `Run Difference (B - A)`).
+The inputs are already set in `SampleScene`. To use your own meshes,
+assign the `RenderMesh3D`/`RenderMesh4D` components that hold them to
+the **Meshe A** / **Meshe B** fields of the Boolean manager (step 3).
 
-<img height="250" alt="ConvertJSON" src="https://github.com/user-attachments/assets/ea5fc84b-0b7e-4c7b-9cb1-a7b567303c9f" />
-<img height="250" alt="Convert" src="https://github.com/user-attachments/assets/10dac4c9-d0e8-48c1-9e4e-21b6bf2cac1a" />
+1. Enter **Play Mode**.
+2. In the **Hierarchy** window, select the `BooleanManager3D` or
+   `BooleanManager4D` GameObject.
+3. In the **Inspector** window, find the Boolean manager component and
+   check its **Meshe A** / **Meshe B** fields.
+4. Click the three dots (⋮) icon on the component and select the
+   operation (`Run UnionBoolean`, `Run IntersectionBoolean`, or
+   `Run Difference (B - A)`).
+5. A Plex JSON file (`ResultMesh3D_<Operation>.json` or
+   `ResultMesh4D_<Operation>.json`) is written to the `Assets`
+   folder. The result is not displayed automatically. If the file does
+   not appear in the Project window, click the Project window to
+   refresh it, then select the file and use **Assets → Mesh Data →
+   JSON to ScriptableObject** to convert it to an asset. Assign that
+   asset to the **Mesh Data** field of a `RenderMesh3D`/`RenderMesh4D`
+   to display it, or to a render mesh referenced by **Meshe A** /
+   **Meshe B** to use it as input to a further operation.
 
-5. A Plex JSON file (`ResultMesh3D_<Operation>.json` or `ResultMesh4D_<Operation>.json`, with the dimension in the name) will be generated in the `Assets` folder. An empty result is written as an explicit empty mesh. Select the file and use **Assets → Mesh Data → JSON to ScriptableObject** to convert it to a ScriptableObject that can be attached to a `RenderMesh3D`/`RenderMesh4D` or used as the input of a further Boolean operation. Each result facet owns its vertex slots (no approximate vertex merging on save), so coordinates, facet order, vertex order within a facet, and normals are preserved as computed.
+Notes:
 
-The example meshes referenced by `SampleScene` are in `Assets/MeshData/MeshData3D` and `Assets/MeshData/MeshData4D` (Cube, Random, and the 3D Hollow Cube). These are the scene's example inputs; the paper benchmark inputs are the fixed arrays in `Assets/PaperBenchmark/PaperObjects3D.cs` / `PaperObjects4D.cs` and are not the same data (for example, the benchmark Hollow shapes differ from the scene's 3D Hollow Cube asset).
+- An empty result is written as an empty mesh, not omitted. An empty
+  mesh cannot be used as Boolean input.
+- No approximate vertex merging is applied on save: each result facet
+  keeps its own vertex slots, so the JSON file holds the computed
+  coordinates, facet order, vertex order within each facet, and
+  normals as they were computed.
 
-### Importing & Exporting `.plex` Files
-All conversions are under **Assets** → **Mesh Data** in the top menu bar
-(the same items appear when right-clicking in the Project window).
-Select the source file in the Project window first where noted.
+### Importing & Exporting Meshes (Plex / JSON / ScriptableObject)
 
-*   **ScriptableObject to Plex** / **ScriptableObject to JSON**: export the selected mesh-data asset.
-*   **Plex to ScriptableObject** / **JSON to ScriptableObject**: import a Plex or JSON file as a mesh-data asset.
-*   **Plex to JSON** / **JSON to Plex**: convert between the two file formats.
+All conversions are under **Assets** → **Mesh Data** in the top menu
+bar (the same items appear when right-clicking in the Project window).
+A save dialog asks for the output location.
+
+- **ScriptableObject to Plex** / **ScriptableObject to JSON**: export
+  the mesh-data asset selected in the Project window.
+- **Plex to ScriptableObject** / **JSON to ScriptableObject**: import
+  a Plex or JSON file as a mesh-data asset. Asset conversion supports
+  3D and 4D; double-precision input is rounded to single precision.
+- **Plex to JSON** / **JSON to Plex**: convert between the two file
+  formats. This conversion is not limited to 3D/4D.
 
 ## Component Reference
-This section provides a detailed breakdown of the core components (C# scripts) used in this framework.
 
-### RenderMesh
-**Path:**
-*   **3D:** `Assets/Scripts/3D/Mesh3D/RenderMesh3D.cs`
-*   **4D:** `Assets/Scripts/4D/Mesh4D/RenderMesh4D.cs`
+### RenderMesh (`RenderMesh3D` / `RenderMesh4D`)
 
-**Properties**
-*   **Material**: The material to use to render the mesh. 
-*   **Mesh Data**: Attach the ScriptableObject format mesh data.  
-*   **Character Transform**: Attach the character object with camera.
-*   **Slice W**: Define the offset of slicing hyperplane.
+Renders a mesh; in 4D it draws the cross-section at the slicing
+hyperplane. Paths: `Assets/Scripts/3D/Mesh3D/RenderMesh3D.cs`,
+`Assets/Scripts/4D/Mesh4D/RenderMesh4D.cs`.
 
-### Transform
-**Path:**
-*   **3D:** `Assets/Scripts/3D/World3D/Transform3D.cs`
-*   **4D:** `Assets/Scripts/4D/World4D/Transform4D.cs`
+- **Material**: material used to render the mesh.
+- **Mesh Data**: the mesh-data asset (ScriptableObject) to render.
+- **Character Transform**: the character object that carries the
+  camera (`Transform3D` in 3D, `Transform4D` in 4D).
+- **Slice W** (4D only): offset of the slicing hyperplane.
 
-**Properties**
-*   **Position**: Controls the object's location in its local coordinate space. 
-*   **Rotation**: Controls the object's orientation.  
-*   **Scale**: Determines the size of the object along each local axis.
+### Transform (`Transform3D` / `Transform4D`)
 
-### Move
-**Path:**
-*   **3D:** `Assets/Scripts/3D/World3D/Move3D.cs`
-*   **4D:** `Assets/Scripts/4D/World4D/Move4D.cs`
+Position, rotation, and scale of an object in 3D/4D space. Paths:
+`Assets/Scripts/3D/World3D/Transform3D.cs`,
+`Assets/Scripts/4D/World4D/Transform4D.cs`.
 
-**Properties**
-*   **Mouse Sensitivity**: Determines the rotational speed of the camera in response to mouse movement.
-*   **Speed**: Sets the translation speed for the character or camera when using keyboard inputs.  
-*   **Move**: **(Read-Only)** Displays the object's current movement vector in real-time.
-*   **Forward**: **(Read-Only)** Displays the object's current forward-facing direction vector.
-*   **Can**: Attach the camera here.
+### Move (`Move3D` / `Move4D`)
 
-### PhysicsManager
-**Path:**
-*   **3D:** `Assets/Scripts/3D/Physics3D/PhysicsManager3D.cs`
-*   **4D:** `Assets/Scripts/4D/Physics4D/PhysicsManager4D.cs`
+First-person movement and camera rotation (see Controls above).
+Paths: `Assets/Scripts/3D/World3D/Move3D.cs`,
+`Assets/Scripts/4D/World4D/Move4D.cs`.
 
-**Properties**
-*   **No**
+- **Mouse Sensitivity** / **Speed**: rotation and translation speed.
+- **Move** / **Forward**: current movement and forward vectors
+  (updated at run time).
+- **Cam**: the camera GameObject.
 
-**Description**
-Attach this component to the only one empty object to enable physics.
+### PhysicsManager (`PhysicsManager3D` / `PhysicsManager4D`)
 
-### Collider
-**Path:**
-*   **3D:** `Assets/Scripts/3D/Physics3D/Collider3D.cs`
-*   **4D:** `Assets/Scripts/4D/Physics4D/Collider4D.cs`
+Enables XPBD physics for one dimension. Attach one instance per
+dimension to an empty GameObject; `SampleScene` already has both.
+No Inspector properties. Paths:
+`Assets/Scripts/3D/Physics3D/PhysicsManager3D.cs`,
+`Assets/Scripts/4D/Physics4D/PhysicsManager4D.cs`.
 
-**Properties**
-*   **No**
+### Collider (`Collider3D` / `Collider4D`)
 
-**Description**
-Attach this component to the object you want to add collision detection to.
+Adds collision detection to an object. Requires a `RenderMesh` on the
+same GameObject; a `PhysicsBody` on the same object is optional. No
+Inspector properties. Paths:
+`Assets/Scripts/3D/Physics3D/Collider3D.cs`,
+`Assets/Scripts/4D/Physics4D/Collider4D.cs`.
 
-### PhysicsBody
-**Path:**
-*   **3D:** `Assets/Scripts/3D/Physics3D/PhysicsBody3D.cs`
-*   **4D:** `Assets/Scripts/4D/Physics4D/PhysicsBody4D.cs`
+### PhysicsBody (`PhysicsBody3D` / `PhysicsBody4D`)
 
-**Properties**
-*   **Mass**: Controls the object's total mass, influencing its inertia and reaction to forces.
-*   **Sub Steps**: The number of physics simulation steps performed per FixedUpdate call. Higher values increase stability and accuracy at the cost of performance.
-*   **Solver Iteration**: The number of times the constraint solver runs per sub-step. 
-*   **Shape Matching Compliance**: The inverse of stiffness for the shape-matching constraint. A value of 0.0 is perfectly rigid; small positive values allow for soft-body deformation.
-*   **Damping**: A factor that reduces the object's velocity over time, helping to stabilize the simulation and prevent excessive bouncing or jiggling.
-*   **Gravity**: A vector representing the constant gravitational force.
+XPBD body parameters. Paths:
+`Assets/Scripts/3D/Physics3D/PhysicsBody3D.cs`,
+`Assets/Scripts/4D/Physics4D/PhysicsBody4D.cs`.
 
+- **Mass**, **Sub Steps**, **Solver Iterations**, **Damping**: as
+  named.
+- **Shape Matching Compliance** (0–1): inverse stiffness of the
+  shape-matching constraint; 0 is the rigid limit.
+- **Gravity** (0–20): scalar strength of gravity in the −y direction.
 
-### BooleanManager
-**Path:**
-*   **3D:** `Assets/Scripts/3D/Mesh3D/BooleanManager3D.cs`
-*   **4D:** `Assets/Scripts/4D/Boolean4D/BooleanManager4D.cs`
+### BooleanManager (`BooleanManager3D` / `BooleanManager4D`)
 
-**Properties**
-*   **Object A**: The first mesh to be used in the operation. 
-*   **Object B**: The second mesh to be used in the operation.  
-*   **CELLSIZE**: Cell size of the spatial grid. The standard implementation (broad-phase all-pairs + AABB, inside/outside all-search) does not use the grid, so this value does not affect normal Boolean operations; it is used only by the grid modes kept for the ablation experiment in `Assets/PaperBenchmark` (which sets it to 0.1). Inspector defaults are 0.2 (3D) and 0.3 (4D).
+Runs the Boolean operations (see Usage above). Paths:
+`Assets/Scripts/3D/Mesh3D/BooleanManager3D.cs`,
+`Assets/Scripts/4D/Boolean4D/BooleanManager4D.cs`.
+
+- **Meshe A** / **Meshe B**: the render meshes holding the two
+  operands; Difference computes B − A.
+- **CELLSIZE**: unused by the standard implementation (broad-phase
+  all-pairs + AABB, inside/outside all-search); only the grid modes
+  kept for the ablation experiment in `Assets/PaperBenchmark` read it
+  (set to 0.1 there).
 
 ## Project Structure
-
-Only what the framework, the example scene, and the paper benchmarks need is kept.
 
 ```text
 Assets/
@@ -177,37 +232,64 @@ Assets/
   Scripts/          Runtime code
     3D/  4D/        Mesh, Boolean, World, Physics, and Math, per dimension
     Core.cs         Shared data types
-    BooleanResult.cs  Shared Boolean result selection/saving
+    BooleanResult.cs  Shared Boolean result saving
   Editor/           Mesh generation and JSON/Plex conversion menus
     PlexData/       Plex reader/writer used by the converter
   MeshData/         Example meshes referenced by SampleScene (3D/4D)
   Materials/        Object1 material used by the scene and benchmarks
   PaperBenchmark/   Paper measurement code (see its README.md)
   Plugins/          Crc32.NET.dll (Plex CRC)
-  Settings/         URP settings referenced by ProjectSettings
-  TextMesh Pro/     Only the font, settings, and shaders the scene uses
+  Settings/         URP settings
+  TextMesh Pro/     Font, settings, and shaders used by the scene
 Packages/           Unity package manifest
 ProjectSettings/    Unity project settings
-Verification/       Paper verification material (Plex spec/tests,
-                    Experiment 2 analysis, SciPy reference volumes,
-                    input ridge tally, reference data; see its README)
+Verification/       Paper verification material (see its README)
+docs/images/        Figures used in this README
 ```
 
-Benchmark runs write `paper_*.csv` / `.png` / `.bin` outputs to the project
-root, and the dedicated render benchmark scene is generated under
-`Assets/PaperBenchmark/` at run time. Those are run outputs, not part of
-the project; they are excluded by `.gitignore` and can be deleted freely.
-See `Assets/PaperBenchmark/README.md` for the benchmark menus (Tables 5-7,
-Figure 9, and the grid ablation experiment).
+The example meshes in `Assets/MeshData/` are the scene's example
+inputs. The paper benchmark inputs are the arrays defined in
+`Assets/PaperBenchmark/PaperObjects3D.cs` / `PaperObjects4D.cs`; they
+are separate data (for example, the benchmark Hollow shapes differ
+from the scene's 3D Hollow Cube asset).
+
+Benchmark outputs (`paper_*.csv` / `.png` / `.bin` / `.log`) are
+written to the project root and are git-ignored. See
+`Assets/PaperBenchmark/README.md` for the benchmark menus (the paper's
+benchmark tables and figure, and the grid ablation experiment).
+
+## Verification Material
+
+Unity does not import `Verification/` because it sits outside
+`Assets/`. It holds the material behind the paper's verification:
+the Plex specification and two independent implementations (C# and
+Python) with cross-implementation, JSON round-trip, and validation
+tests and sample files; the Experiment 2 analysis code; the SciPy
+reference-volume computation; the input ridge tally; and the
+measurement data used by those scripts. See `Verification/README.md`
+for contents and how to run them.
+
+<img width="800" alt="Input shapes used in the paper's experiments" src="docs/images/experimentObject.png">
+
+*The benchmark inputs behind those measurements: Cube, Pole, Random,
+and Hollow Cube in 3D (top) and 4D (bottom, shown as cross-sections
+at three w positions), with facet counts. These are the arrays in
+`PaperObjects3D.cs` / `PaperObjects4D.cs`, not the generation menu's
+presets.*
 
 ## Citation
 
-If you use this software in your research, please cite the accompanying
-paper. A DOI for this release will be added here when it is assigned;
-the DOI of the previous release does not cover this code.
+If you use this software in your research, please cite the paper:
+Hirohito Arai, "A Unified Architecture for Editing and Visualizing 4D
+Shapes: Implementation and Evaluation of Boolean Operations and the
+Plex Mesh Exchange Format".
+DOI: to be added.
 
 ## License
-This project is licensed under the MIT License.
+
+This project is licensed under the MIT License (see `LICENSE`).
+Third-party components are listed in `NOTICE.md`.
 
 ## Author
-*   **Hirohito Arai** (gpepper.works@gmail.com)
+
+- **Hirohito Arai** (gpepper.works@gmail.com)

@@ -40,8 +40,12 @@ Plex形式バージョン2の独立実装をC#とPythonで1つずつ作り、互
 - `sample_random.plex` — 上記形状のv2サンプルファイル（2951バイト）。
 - `samples/Random4D.plex` — 公開用サンプル。4次元Random形状のv2ファイル。
 - `samples/Random3D.plex` — 公開用サンプル。3次元Random形状のv2ファイル。
+- `PLEX_SPEC.md` — 正式仕様。
 - `run_tests.py` — 相互読み込み試験（20項目）。
-- `run_json_tests.py` — JSON往復試験（上記20項目とは別の検証）。
+- `run_json_tests.py` — JSON往復試験（上記20項目とは別の検証、14項目）。
+- `run_validation_tests.py` — 異常系試験（Python、114項目）。
+- `run_cs_validation_tests.py` — 異常系試験（C#、124項目）。
+- `validation-tests/` — 異常系試験の入力データ。
 
 ## 公開用サンプル（samples/）
 
@@ -74,6 +78,9 @@ Plex形式バージョン2の独立実装をC#とPythonで1つずつ作り、互
 ```
 dotnet build   # C#版のビルド（初回のみ）
 python3 run_tests.py
+python3 run_json_tests.py
+python3 run_validation_tests.py
+python3 run_cs_validation_tests.py
 ```
 
 各実装単体でも使える:
